@@ -60,7 +60,7 @@ function staff(n){
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const HEADX=`<meta property="og:image" content="${BASE}/assets/og-image.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#10243a"><link rel="manifest" href="${BASE}/manifest.webmanifest"><link rel="apple-touch-icon" href="${BASE}/assets/icon-192.png">`;
 const GC='<script data-goatcounter="https://louisdatoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>';
-const FOOT=(p)=>`<p class="small foot"><a href="${p}">Saxophone fingering chart</a> &middot; <a href="${p}beginners/">Beginners: first notes</a> &middot; <a href="${p}songs/">Simple songs</a> &middot; <a href="${p}scales/">Scales</a> &middot; <a href="${p}guides/">Guides</a> &middot; <a href="${p}tuner/">Tuner</a> &middot; <a href="${p}metronome/">Metronome</a> &middot; <a href="${p}print/">Printable chart</a> &middot; <a href="${p}privacy/">Privacy and contact</a></p>`;
+const FOOT=(p)=>`<p class="small foot"><a href="${p}">Saxophone fingering chart</a> &middot; <a href="${p}beginners/">Beginners: first notes</a> &middot; <a href="${p}songs/">Simple songs</a> &middot; <a href="${p}scales/">Scales</a> &middot; <a href="${p}guides/">Guides</a> &middot; <a href="${p}tuner/">Tuner</a> &middot; <a href="${p}metronome/">Metronome</a> &middot; <a href="${p}print/">Printable chart</a> &middot; <a href="${p}privacy/">Privacy and contact</a></p><p class="small">&copy; 2026 Louis Datoy. All rights reserved. The site content, design and code may not be copied, scraped or used to train AI models without written permission.</p>`;
 const today=new Date().toISOString().slice(0,10);
 const notes=N.map((n,i)=>({n,i,nm:nameOf(n),f:n[3],d:info(n)}));
 
