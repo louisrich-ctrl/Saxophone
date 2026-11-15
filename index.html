@@ -198,7 +198,7 @@ body[data-tab=tuner],body[data-tab=metro]{padding-bottom:24px}body[data-tab=tune
 <p id="privacy-note" class="key" style="margin-top:14px">Visits are counted with GoatCounter, a privacy-friendly counter. It uses no cookies and collects no personal information.</p>
 <p class="key foot2" style="margin-top:6px"><a href="beginners/">Beginners: first notes</a><a href="songs/">Simple songs</a><a href="scales/">Scales</a><a href="guides/">Guides</a><a href="tuner/">Tuner</a><a href="metronome/">Metronome</a><a href="print/">Printable chart</a><a href="privacy/">Privacy and contact</a><button class="lnk" onclick="shareSite()">Share this chart</button><button class="lnk" onclick="addHome()">Add to home screen</button><span id="shMsg" aria-live="polite"></span></p>
 </main>
-<aside class="rail rail-l supcard" id="supportRail"><div class="sc-h">Sponsor this site</div><p class="sc-t">Free for players and teachers. Music shops, schools and brands are welcome to sponsor it.</p><div class="sc-b"><a href="mailto:louisdatoy@gmail.com?subject=Sponsoring%20Saxophone%20Fingering%20Chart">Become a sponsor</a></div></aside>
+<aside class="rail rail-l ad" data-slot="left" id="supportRail"><a href="#" class="adlink"></a></aside>
 <aside class="rail rail-r qcard" id="quote" aria-live="off"><div class="qmark">&ldquo;</div><p class="qt" id="qt"></p><p class="qa" id="qa"></p></aside>
 <div id="panel"><div id="in">
 <div id="dia"></div>
@@ -750,7 +750,7 @@ const CONTACT='mailto:louisdatoy@gmail.com?subject=Advertising%20on%20Saxophone%
 const ROTATE_SECONDS=12;
 const SPONSORS={
  top:{img:'assets/sponsors/online-sax-academy-728x90.png',href:'https://www.newonlinesaxacademy.com/memberships?ref=https%3A%2F%2Fwww.newonlinesaxacademy.com%2Fa%2F2148338580%2FJmCuxgoF',alt:'Online Sax Academy'},
- left:[],
+ left:{img:'assets/sponsors/online-sax-academy-160x600.png',href:'https://www.newonlinesaxacademy.com/memberships?ref=https%3A%2F%2Fwww.newonlinesaxacademy.com%2Fa%2F2148338580%2FJmCuxgoF',alt:'Online Sax Academy'},
  right:[]
 };
 const sponsorsFor=k=>[].concat(SPONSORS[k]||[]).filter(x=>x&&x.img);
