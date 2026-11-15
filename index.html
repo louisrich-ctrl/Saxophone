@@ -756,6 +756,7 @@ const SPONSORS={
 const sponsorsFor=k=>[].concat(SPONSORS[k]||[]).filter(x=>x&&x.img);
 document.querySelectorAll('.ad[data-slot]').forEach(box=>{
  const a=box.querySelector('.adlink');if(!a)return;
+ a.addEventListener('click',()=>{try{const im=a.querySelector('img');window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'banner-'+box.dataset.slot,title:'Banner click: '+(im?im.alt:'sponsor'),event:true})}catch(e){}});
  const list=sponsorsFor(box.dataset.slot);
  const show=sp=>{a.href=sp.href;a.target='_blank';a.rel='sponsored noopener';
   a.innerHTML='';box.classList.add('filled');const im=new Image();im.src=sp.img;im.alt=sp.alt||'Sponsor';a.appendChild(im)};
