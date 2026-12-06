@@ -113,7 +113,8 @@ svg{display:block;width:100%;height:auto}
 body[data-tab] section.chords{border:none;padding:0;margin:0;background:none;box-shadow:none}
 body[data-tab] section.chords{display:none}
 body[data-tab=songs] #songs,body[data-tab=chords] #chords,body[data-tab=quiz] #quiz,body[data-tab=tuner] #tuner,body[data-tab=metro] #metro{display:block}
-body.no-letters .ch-notes{display:none}
+body.no-letters .ch-notes,body.no-letters .nl{display:none}
+.nl{font-family:system-ui,sans-serif;font-weight:600;pointer-events:none}
 body[data-tab] section.chords details.fold>summary{display:none}
 body:not([data-tab=chart]) #pane-chart{height:0;overflow:hidden;visibility:hidden;margin:0;padding:0}
 body:not([data-tab=chart]) .about{display:none}
@@ -138,7 +139,7 @@ body[data-tab=tuner],body[data-tab=metro]{padding-bottom:24px}body[data-tab=tune
 <div id="tabPage">
 <div class="tabs" id="inst" style="margin-bottom:10px"><button class="on" data-i="alto" onclick="setInst('alto')">Alto sax</button><button data-i="soprano" onclick="setInst('soprano')">Soprano sax</button><button data-i="tenor" onclick="setInst('tenor')">Tenor sax</button></div>
 <div id="pane-chart"><p class="lead">Tap any note to see its name and fingering. Black notes are natural, gold are sharps and blue are flats.</p>
-<div class="tabs" id="mode" style="margin-bottom:12px;align-items:center"><button class="on" data-m="n" onclick="setMode('n')">Natural only</button><button data-m="s" onclick="setMode('s')">Sharps &#9839;</button><button data-m="f" onclick="setMode('f')">Flats &#9837;</button><button data-m="all" onclick="setMode('all')">All notes</button><button id="snd" class="on" onclick="toggleSound()">Sound: on</button></div>
+<div class="tabs" id="mode" style="margin-bottom:12px;align-items:center"><button class="on" data-m="n" onclick="setMode('n')">Natural only</button><button data-m="s" onclick="setMode('s')">Sharps &#9839;</button><button data-m="f" onclick="setMode('f')">Flats &#9837;</button><button data-m="all" onclick="setMode('all')">All notes</button><button class="lt-btn" onclick="toggleLetters()">Remove note letters</button><button id="snd" class="on" onclick="toggleSound()">Sound: on</button></div>
 <div id="staves"></div></div>
 <section class="chords" id="songs"><details class="fold"><summary class="ch-sum">Simple songs</summary>
 <div class="feat"><b>Play your own sax</b><p>Press <b>Listen with microphone</b>, then play the <b>pink note</b> on your sax. It turns <b>green</b> when you get it right, then the next note lights up.</p><div class="mic-row"><button class="ch-play" id="micBtn" onclick="micToggle('sg')">Listen with microphone</button> <label class="mic-al"><input type="checkbox" id="micAlong" checked onchange="micAlongChg()"> Play along (untick to just see what you play)</label></div><small style="display:block;margin-top:8px">Use a quiet room, allow the microphone when asked. Your sound is analysed on your device only and never recorded or sent anywhere.</small></div>
@@ -402,7 +403,8 @@ function show(i,k,quiet){
  const chips=(f[3]||'').split(',').filter(Boolean).map(k=>`<span class="chip">${CHIP[k]}</span>`).join('')+(f[0]?'<span class="chip">Octave key</span>':'');
  const tabs=fs.length>1?'<div class="tabs">'+fs.map((_,j)=>`<button class="${j===alt?'on':''}" onclick="show(${i},${j},true)">${j?'Alternate '+j:'Main'}</button>`).join('')+'</div>':'';
  const w=d.s>=43?'<div class="warn">Altissimo fingerings vary. Check with your teacher.</div>':'';
- document.getElementById('info').innerHTML=`<div class="big">${d.name}</div><div class="sub">Written ${d.written}. Sounds as ${d.concert} on ${INSTR[inst].name.toLowerCase()} sax.</div><button class="play" onclick="playCur()">&#9654; Play note</button><div class="chips">${chips}</div>${tabs}${w}`;
+ const hid=noLet&&revI!==i;
+ document.getElementById('info').innerHTML=(hid?`<div class="big">?</div><div class="sub">Note name hidden. Say it, then check.</div><button class="play" onclick="revealNote()">Reveal note name</button> `:`<div class="big">${d.name}</div><div class="sub">Written ${d.written}. Sounds as ${d.concert} on ${INSTR[inst].name.toLowerCase()} sax.</div>`)+`<button class="play" onclick="playCur()">&#9654; Play note</button><div class="chips">${chips}</div>${tabs}${w}`;
  setReport();
  if(soundOn&&!quiet&&!window.micOn)playCur();
 }
@@ -421,7 +423,7 @@ for(let st=0;st<F.length;st+=per){
   for(let q=40;q<=d.s;q+=2)led+=`<line x1="${x-11}" x2="${x+11}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/>`;
   for(let q=28;q>=d.s;q-=2)led+=`<line x1="${x-11}" x2="${x+11}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/>`;
   const acc=d.a==='#'?'♯':d.a==='b'?'♭':'';
-  s+=`<g class="hit ${d.a==='#'?'sh':d.a==='b'?'fl':''}" data-i="${idx}" data-v="${d.a===''?'n':d.a}" tabindex="0" role="button" aria-label="${d.written}" onclick="nextV='${d.a===''?'n':d.a}';show(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nextV='${d.a===''?'n':d.a}';show(${idx})}">${led}<circle class="ring" cx="${x}" cy="${y}" r="14"/><ellipse class="head" cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${x} ${y})"/>${acc?`<text x="${x-12}" y="${y+5}" font-size="17" text-anchor="middle" fill="var(--c)">${acc}</text>`:''}</g>`;
+  s+=`<g class="hit ${d.a==='#'?'sh':d.a==='b'?'fl':''}" data-i="${idx}" data-v="${d.a===''?'n':d.a}" tabindex="0" role="button" aria-label="${d.written}" onclick="nextV='${d.a===''?'n':d.a}';show(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nextV='${d.a===''?'n':d.a}';show(${idx})}">${led}<circle class="ring" cx="${x}" cy="${y}" r="14"/><ellipse class="head" cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${x} ${y})"/>${acc?`<text x="${x-12}" y="${y+5}" font-size="17" text-anchor="middle" fill="var(--c)">${acc}</text>`:''}<text class="nl" x="${x}" y="134" font-size="13" text-anchor="middle" fill="var(--c)">${e.l}${acc}</text></g>`;
  });
  wrap.insertAdjacentHTML('beforeend',s+'</svg></div>');
 }
@@ -496,9 +498,9 @@ function chRow(run,off){
   const st=x.o*7+L.indexOf(x.name[0]),y=Y(st),cx=64+k*30,acc=x.name.slice(1);let led='';
   for(let q=40;q<=st;q+=2)led+=`<line x1="${cx-11}" x2="${cx+11}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/>`;
   for(let q=28;q>=st;q-=2)led+=`<line x1="${cx-11}" x2="${cx+11}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/>`;
-  g+=`<g class="cs-n ${x.name.includes('♯')?'sh':x.name.includes('♭')?'fl':''}" data-k="${k+off}" onclick="chTap(${k+off})" role="button" aria-label="${x.name} ${x.o}">${led}<circle class="ring" cx="${cx}" cy="${y}" r="14"/><ellipse class="head" cx="${cx}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${cx} ${y})"/>${acc?`<text class="acc" x="${cx-15}" y="${y+5}" font-size="16" text-anchor="middle">${acc}</text>`:''}</g>`;
+  g+=`<g class="cs-n ${x.name.includes('♯')?'sh':x.name.includes('♭')?'fl':''}" data-k="${k+off}" onclick="chTap(${k+off})" role="button" aria-label="${x.name} ${x.o}">${led}<text class="nl" x="${cx}" y="130" font-size="13" text-anchor="middle" fill="var(--c,var(--ink))">${x.name}</text><circle class="ring" cx="${cx}" cy="${y}" r="14"/><ellipse class="head" cx="${cx}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${cx} ${y})"/>${acc?`<text class="acc" x="${cx-15}" y="${y+5}" font-size="16" text-anchor="middle">${acc}</text>`:''}</g>`;
  });
- const ys=run.map(x=>Y(x.o*7+L.indexOf(x.name[0]))),y0=Math.min(45,Math.min(...ys)-18),y1=Math.max(112,Math.max(...ys)+18);
+ const ys=run.map(x=>Y(x.o*7+L.indexOf(x.name[0]))),y0=Math.min(45,Math.min(...ys)-18),y1=Math.max(138,Math.max(...ys)+18);
  return `<svg class="cs" data-w="${W}" viewBox="0 ${y0} ${W} ${y1-y0}" aria-label="The notes on the staff">${g}</svg>`;
 }
 function chMark(k){document.querySelectorAll('.cs-n').forEach(e=>e.classList.toggle('on',+e.dataset.k===k));document.querySelectorAll('#chOut .ch-n').forEach((b,j)=>b.classList.toggle('on',j===k))}
@@ -518,8 +520,9 @@ function chGuide(){
  const b=document.getElementById('chGuideBtn');if(b)b.textContent='Stop guide';
  (function step(){k+=d;if(k>=run.length||k<0){chGuideStop();return}chTap(k,true);chAuto=setTimeout(step,chSpd)})();
 }
-var chDir=1,noLet=false;
-function toggleLetters(){noLet=!noLet;document.body.classList.toggle('no-letters',noLet);document.querySelectorAll('.lt-btn').forEach(b=>b.textContent=noLet?'Show note letters':'Remove note letters');chShowTxt();sgShowTxt()}
+var chDir=1,noLet=false,revI=-1;
+function revealNote(){if(cur===null)return;revI=cur;show(cur,alt,true)}
+function toggleLetters(){noLet=!noLet;revI=-1;document.body.classList.toggle('no-letters',noLet);if(cur!==null)show(cur,alt,true);document.querySelectorAll('.lt-btn').forEach(b=>b.textContent=noLet?'Show note letters':'Remove note letters');chShowTxt();sgShowTxt()}
 function chShowTxt(){const e=document.getElementById('chShowTxt');if(!e)return;const run=chRun();e.textContent=chShowK<0?'':'Note '+(chShowK+1)+' of '+run.length+(noLet?'':': '+run[chShowK].name+run[chShowK].o)}
 function chNext(d){chGuideStop();const run=chRun();if(!run.length)return;if(window.micOn)micStop();chPlay++;let k=chShowK+(d||1);if(k>=run.length)k=0;if(k<0)k=run.length-1;chTap(k);const b=document.getElementById('chShowBtn');if(b)b.textContent='Next note'}
 function renderChords(){
@@ -565,9 +568,9 @@ function songStaffRows(run){
    const k=st+j,sp=x.o*7+L.indexOf(x.name[0]),y=Y(sp),cx=64+j*30,acc=x.name.slice(1);let led='';
    for(let q=40;q<=sp;q+=2)led+=`<line x1="${cx-11}" x2="${cx+11}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/>`;
    for(let q=28;q>=sp;q-=2)led+=`<line x1="${cx-11}" x2="${cx+11}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/>`;
-   g+=`<g class="sg-s" data-k="${k}" onclick="sgTap(${k})" role="button" aria-label="${x.name} ${x.o}">${led}<circle class="ring" cx="${cx}" cy="${y}" r="14"/><ellipse class="head" cx="${cx}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${cx} ${y})"/>${acc?`<text class="acc" x="${cx-15}" y="${y+5}" font-size="16" text-anchor="middle">${acc}</text>`:''}</g>`;
+   g+=`<g class="sg-s" data-k="${k}" onclick="sgTap(${k})" role="button" aria-label="${x.name} ${x.o}">${led}<text class="nl" x="${cx}" y="130" font-size="13" text-anchor="middle" fill="var(--c,var(--ink))">${x.name}</text><circle class="ring" cx="${cx}" cy="${y}" r="14"/><ellipse class="head" cx="${cx}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${cx} ${y})"/>${acc?`<text class="acc" x="${cx-15}" y="${y+5}" font-size="16" text-anchor="middle">${acc}</text>`:''}</g>`;
   });
-  const ys=part.map(x=>Y(x.o*7+L.indexOf(x.name[0]))),y0=Math.min(45,Math.min(...ys)-18),y1=Math.max(112,Math.max(...ys)+18);
+  const ys=part.map(x=>Y(x.o*7+L.indexOf(x.name[0]))),y0=Math.min(45,Math.min(...ys)-18),y1=Math.max(138,Math.max(...ys)+18);
   rows.push(`<svg class="sg-row" data-w="${W}" viewBox="0 ${y0} ${W} ${y1-y0}" aria-label="Notes ${st+1} to ${st+part.length}">${g}</svg>`);
  }
  return rows.join('');
