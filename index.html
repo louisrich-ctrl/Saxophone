@@ -515,11 +515,17 @@ function chGuideStop(){if(chAuto){clearTimeout(chAuto);chAuto=null}const b=docum
 function chGuide(){
  if(chAuto){chGuideStop();return}
  const run=chRun();if(!run.length)return;if(window.micOn)micStop();chPlay++;
- const d=chDir<0?-1:1;
- let k=d>0?(chShowK>=run.length-1?-1:chShowK):(chShowK<=0?run.length:chShowK);
+ const nx=mkSeq(run.length,chDir,chRep,chDir>0?(chShowK>=run.length-1?-1:chShowK):(chShowK<=0?run.length:chShowK));
  const b=document.getElementById('chGuideBtn');if(b)b.textContent='Stop guide';
- (function step(){k+=d;if(k>=run.length||k<0){chGuideStop();return}chTap(k,true);chAuto=setTimeout(step,chSpd)})();
+ (function step(){const k=nx();if(k<0){chGuideStop();return}chTap(k,true);chAuto=setTimeout(step,chSpd)})();
 }
+/* Guide order: m=1 forward, m=-1 backward, m=2 up then back down. rep loops forever. Returns the next note index, or -1 when finished. */
+function mkSeq(n,m,rep,k0){let d=m<0?-1:1,k=k0;if(m===2){k=-1;d=1}
+ return function(){k+=d;
+  if(k>=n){if(m===2&&n>1){d=-1;k=n-2;return k}if(!rep)return -1;k=0;return k}
+  if(k<0){if(!rep)return -1;if(m===2){d=1;k=Math.min(1,n-1);return k}k=n-1;return k}
+  return k}}
+var chRep=false,sgRep=false;
 var chDir=1,noLet=false,revI=-1;
 function revealNote(){if(cur===null)return;revI=cur;show(cur,alt,true)}
 function toggleLetters(){noLet=!noLet;revI=-1;document.body.classList.toggle('no-letters',noLet);if(cur!==null)show(cur,alt,true);document.querySelectorAll('.lt-btn').forEach(b=>b.textContent=noLet?'Show note letters':'Remove note letters');chShowTxt();sgShowTxt()}
@@ -541,7 +547,7 @@ function renderChords(){
  ${chStaff(run)}
 ${nm.startsWith('Chromatic')?'':`<div class="ch-notes">${run.map((x,k)=>`<button class="ch-n ${x.name.includes('♯')?'sh':x.name.includes('♭')?'fl':''}" onclick="chTap(${k})"><b>${x.name}</b><small>${x.o}</small></button>`).join('')}</div>`}
  <button class="ch-play" onclick="playChord()">&#9654; Play ${chTab==='s'?'scale':'arpeggio'}</button> <button class="ch-play lt-btn" onclick="toggleLetters()">${noLet?'Show note letters':'Remove note letters'}</button> <button class="ch-back" onclick="chNext(-1)" aria-label="Previous note">Back</button> <span id="chShowTxt" class="ch-sub" aria-live="polite"></span>
-<div class="ch-guide"><button class="ch-play" id="chGuideBtn" onclick="chGuide()">Guide me through it</button> <label class="mic-al">Speed <select onchange="chSpd=+this.value"><option value="6000"${chSpd===6000?' selected':''}>Slow, 6 seconds a note</option><option value="4000"${chSpd===4000?' selected':''}>Medium, 4 seconds</option><option value="2500"${chSpd===2500?' selected':''}>Fast, 2.5 seconds</option><option value="1000"${chSpd===1000?' selected':''}>Very fast, 1 second</option></select></label> <label class="mic-al">Direction <select onchange="chDir=+this.value"><option value="1"${chDir>0?' selected':''}>Forward, first note to last</option><option value="-1"${chDir<0?' selected':''}>Backward, last note to first</option></select></label><div class="key" style="margin:4px 0 0">It steps to each note by itself and shows the fingering, so you can play along on your sax.</div></div>`;
+<div class="ch-guide"><button class="ch-play" id="chGuideBtn" onclick="chGuide()">Guide me through it</button> <label class="mic-al">Speed <select onchange="chSpd=+this.value"><option value="6000"${chSpd===6000?' selected':''}>Slow, 6 seconds a note</option><option value="4000"${chSpd===4000?' selected':''}>Medium, 4 seconds</option><option value="2500"${chSpd===2500?' selected':''}>Fast, 2.5 seconds</option><option value="1000"${chSpd===1000?' selected':''}>Very fast, 1 second</option></select></label> <label class="mic-al">Direction <select onchange="chDir=+this.value"><option value="1"${chDir>0?' selected':''}>Forward, first note to last</option><option value="-1"${chDir<0?' selected':''}>Backward, last note to first</option><option value="2"${chDir===2?' selected':''}>Up, then back down</option></select></label> <label class="mic-al"><input type="checkbox" onchange="chRep=this.checked"${chRep?' checked':''}> Repeat</label><div class="key" style="margin:4px 0 0">It steps to each note by itself and shows the fingering, so you can play along on your sax.</div></div>`;
  chGuideStop();chShowK=-1;fitStaves();
  if(window.micOn&&micSrc==='ch')micStop();
 }
@@ -583,10 +589,9 @@ function sgNext(d){sgGuideStop();const run=songRun(SONGS[sgI]);if(!run.length)re
 function sgGuide(){
  if(sgAuto){sgGuideStop();return}
  const run=songRun(SONGS[sgI]);if(!run.length)return;if(window.micOn)micStop();sgPlay++;
- const d=sgDir<0?-1:1;
- let k=d>0?(sgShowK>=run.length-1?-1:sgShowK):(sgShowK<=0?run.length:sgShowK);
+ const nx=mkSeq(run.length,sgDir,sgRep,sgDir>0?(sgShowK>=run.length-1?-1:sgShowK):(sgShowK<=0?run.length:sgShowK));
  const b=document.getElementById('sgGuideBtn');if(b)b.textContent='Stop guide';
- (function step(){k+=d;if(k>=run.length||k<0){sgGuideStop();return}sgTap(k,true);sgAuto=setTimeout(step,sgSpd)})();
+ (function step(){const k=nx();if(k<0){sgGuideStop();return}sgTap(k,true);sgAuto=setTimeout(step,sgSpd)})();
 }
 var sgDir=1;
 function renderSongs(){
@@ -595,7 +600,7 @@ function renderSongs(){
  const s=SONGS[sgI],run=songRun(s);
  document.getElementById('sgOut').innerHTML=`<div class="ch-name">${s.title}</div><div class="ch-sub">${s.level}. Tap a note to see its fingering.</div>${songStaffRows(run)}<button class="ch-play" onclick="playSong()">&#9654; Play song</button> <button class="ch-play" style="background:transparent;color:var(--ink);border:1px solid var(--ink)" onclick="sgGuideStop();sgPlay++;sgMark(-1)">Stop</button>
  <button class="ch-play lt-btn" onclick="toggleLetters()">${noLet?'Show note letters':'Remove note letters'}</button> <button class="ch-back" onclick="sgNext(-1)" aria-label="Previous note">Back</button> <span id="sgShowTxt" class="ch-sub" aria-live="polite"></span>
-<div class="ch-guide"><button class="ch-play" id="sgGuideBtn" onclick="sgGuide()">Guide me through it</button> <label class="mic-al">Speed <select onchange="sgSpd=+this.value"><option value="6000"${sgSpd===6000?' selected':''}>Slow, 6 seconds a note</option><option value="4000"${sgSpd===4000?' selected':''}>Medium, 4 seconds</option><option value="2500"${sgSpd===2500?' selected':''}>Fast, 2.5 seconds</option><option value="1000"${sgSpd===1000?' selected':''}>Very fast, 1 second</option></select></label> <label class="mic-al">Direction <select onchange="sgDir=+this.value"><option value="1"${sgDir>0?' selected':''}>Forward, first note to last</option><option value="-1"${sgDir<0?' selected':''}>Backward, last note to first</option></select></label><div class="key" style="margin:4px 0 0">It steps to each note of the song by itself and shows the fingering, so you can play along on your sax.</div></div>
+<div class="ch-guide"><button class="ch-play" id="sgGuideBtn" onclick="sgGuide()">Guide me through it</button> <label class="mic-al">Speed <select onchange="sgSpd=+this.value"><option value="6000"${sgSpd===6000?' selected':''}>Slow, 6 seconds a note</option><option value="4000"${sgSpd===4000?' selected':''}>Medium, 4 seconds</option><option value="2500"${sgSpd===2500?' selected':''}>Fast, 2.5 seconds</option><option value="1000"${sgSpd===1000?' selected':''}>Very fast, 1 second</option></select></label> <label class="mic-al">Direction <select onchange="sgDir=+this.value"><option value="1"${sgDir>0?' selected':''}>Forward, first note to last</option><option value="-1"${sgDir<0?' selected':''}>Backward, last note to first</option><option value="2"${sgDir===2?' selected':''}>Up, then back down</option></select></label> <label class="mic-al"><input type="checkbox" onchange="sgRep=this.checked"${sgRep?' checked':''}> Repeat</label><div class="key" style="margin:4px 0 0">It steps to each note of the song by itself and shows the fingering, so you can play along on your sax.</div></div>
  <div id="micOut" class="mic-out" hidden><div id="micStat" class="ch-sub"></div><div id="micLive"></div><div id="micMsg" class="mic-msg" aria-live="polite"></div></div>`;
  sgGuideStop();sgShowK=-1;fitStaves();
  if(window.micOn)micStop();
